@@ -1,0 +1,822 @@
+\documentclass{report} % declaring that the document is a report
+
+\usepackage[english]{babel} % Language setting
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry} % Set page size and margins
+\usepackage[colorlinks=true, allcolors=blue]{hyperref} % creates hyperlinks in the document and makes them blue
+\usepackage{listings} % allows formatting for code segments
+\usepackage{color} % allows for colour coding
+
+\definecolor{green1}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{orange1}{rgb}{0.6,0.4,0.2}
+
+\lstset{frame=tb, 
+    language = C, 
+    aboveskip = 3mm,
+    belowskip = 3mm,
+    columns = flexible,
+    basicstyle = {\small\ttfamily},
+    numbers = none,
+    numberstyle = \tiny\color{gray},
+    keywordstyle = \color{blue},
+    commentstyle = \color{green1},
+    stringstyle = \color{orange1},
+    breaklines = true,
+    breakatwhitespace = true,
+    tabsize = 3
+}
+
+\title{Operations on Matrices}
+\author{Oriana Rueckert}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+math\_matrix.c is a program that computes math operations on 2 matrices. The user inputs the dimensions of these two matrices, A and b, along with the operation they wish to perform (add, subtract, multiple or solve for x in Ax = B) as command line input arguments. The functions for these operations are written in functions.c and they are declared in functions.h.
+\end{abstract}
+
+\begingroup
+ \hypersetup{linkcolor=black} 
+ \tableofcontents 
+\endgroup
+
+\chapter{functions.c}
+
+\section{generateMatrix}
+The purpose of the generateMatrix function is to take in a matrix and assign each element random values from -10.0 to 10.0. 
+
+The functions parameters are rows, an integer corresponding to the number of rows of the matrix, cols, an integer corresponding to the number of cols of the matrix and matrix, a 2D matrix rows by cols containing double precision numbers.
+
+There is no return value, the elements of matrix[][] will be assigned random doubles from -10.0 to 10.0
+\begin{lstlisting}
+void generateMatrix(int rows, int cols, double matrix[rows][cols]) {
+    for(int i = 0; i < rows; i++){
+        for(int j = 0; j < cols; j++){
+            matrix[i][j] = (-10.0 + ((double)rand() / RAND_MAX) * 20.0); //generates random numbers between -10.0 to 10.0
+        }
+    }
+
+}
+\end{lstlisting}
+
+\section{printMatrix}
+The purpose of printMatrix is to take in a 2D array that represents a matrix and print it to the user in a way that will be easily understandable. 
+
+The functions parameters are rows, an integer corresponding to the number of rows of the matrix, cols, an integer corresponding to the number of cols of the matrix and matrix, a 2D array containing double precision numbers with dimensions rows by cols.
+
+There is no return value, the function only prints to the terminal. 
+\begin{lstlisting}
+void printMatrix(int rows, int cols, double matrix[rows][cols]) {
+    for (int i = 0; i < rows; i++){
+        for (int j = 0; j < cols; j++){
+            printf("%lf\t", matrix[i][j]);
+        }
+        printf("\n");
+    }
+    printf("\n");
+}
+\end{lstlisting}
+
+\section{addMatrices}
+The purpose of this function is to add 2 matrices element by element. If the dimensions of the two matrices are not the same, the matrices will not get added and the function will print an error message. 
+
+The functions parameters are N1: integer corresponding to number of rows of matrix A, M1: integer corresponding to number of columns of matrix A, double A[N1][M1]: a 2D array containing double precision numbers with dimensions N1 by M1, N2: integer corresponding to number of rows of matrix B, M2: integer corresponding to number of columns of matrix B, B[N1][M1]: a 2D array containing double precision numbers with dimensions N2 by M2, result[N1][M2]: a 2D array containing double precision numbers with dimensions N1 by M2, representing result of adding A and B.
+
+The function does not return anything. It assigns the sum of A and B to the 2D array result. 
+\begin{lstlisting}
+void addMatrices(int N1, int M1, double A[N1][M1], int N2, int M2, double B[N2][M2], double result[N1][M2]) {
+    if(N1 != N2 || M1 != M2){
+        printf("The dimensions of A and B are incompatible for addition. \n");
+        return;
+    }
+    for(int i = 0; i < N1; i++){
+        for(int j = 0; j < M2; j++){
+            result[i][j] = A[i][j] + B[i][j];
+        }
+    }
+    
+}
+\end{lstlisting}
+
+\section{subtractMatrices}
+The purpose of this function is to subtract 2 matrices element by element. If the dimensions of the two matrices are not the same, the matrices will not get subtracted and the function will print an error message. 
+
+The functions parameters are N1: integer corresponding to number of rows of matrix A, M1: integer corresponding to number of columns of matrix A, double A[N1][M1]: a 2D array containing double precision numbers with dimensions N1 by M1, N2: integer corresponding to number of rows of matrix B, M2: integer corresponding to number of columns of matrix B, B[N1][M1]: a 2D array containing double precision numbers with dimensions N2 by M2, result[N1][M2]: a 2D array containing double precision numbers with dimensions N1 by M2, representing result of subtracting A and B.
+
+The function does not return anything. It assigns the difference of A and B to the 2D array result. 
+\begin{lstlisting}
+void subtractMatrices(int N1, int M1, double A[N1][M1], int N2, int M2, double B[N2][M2], double result[N1][M2]) {
+    if(N1 != N2 || M1 != M2){
+        printf("The dimensions of A and B are incompatible for subtraction. \n");
+        return;
+    }
+    for(int i = 0; i < N1; i++){
+        for(int j = 0; j < M2; j++){
+            result[i][j] = A[i][j] - B[i][j];
+        }
+    }
+    
+}
+\end{lstlisting}
+
+\section{multiplyMatrices}
+The purpose of this function is to multiply 2 matrices. If the number of columns of the first matrix does not equal the number of rows of the second matrix, the matrices will not get multiplied and the function will print an error message. Each element of result will be the dot product of the corresponding row of A and column of B. 
+
+The functions parameters are N1: integer corresponding to number of rows of matrix A, M1: integer corresponding to number of columns of matrix A, double A[N1][M1]: a 2D array containing double precision numbers with dimensions N1 by M1, N2: integer corresponding to number of rows of matrix B, M2: integer corresponding to number of columns of matrix B, B[N1][M1]: a 2D array containing double precision numbers with dimensions N2 by M2, result[N1][M2]: a 2D array containing double precision numbers with dimensions N1 by M2, representing result of multiplying A and B.
+
+The function does not return anything. It assigns the product of A and B to the 2D array result. 
+\begin{lstlisting}
+void multiplyMatrices(int N1, int M1, double A[N1][M1], int N2, int M2, double B[N2][M2], double result[N1][M2]) {
+    if(M1 != N2){
+        printf("The dimensions of A and B are incompatible for multipication. \n");
+        return;
+    }
+    for(int i = 0; i < N1; i++){
+        for(int j = 0; j < M2; j++){
+            result[i][j] = 0;
+            for(int k = 0; k < M1; k++){
+                result[i][j] += A[i][k] * B[k][j];
+            }
+        }
+    }
+    
+}
+\end{lstlisting}
+
+\section{swapRow}
+The purpose of this function is to help in finding the solution to the linear system Ax = B. It performs the elementary row operation of swapping 2 rows of a given matrix. 
+
+The functions parameters are rows: integer corresponding to number of rows of matrix, cols: integer corresponding to number of columns of matrix, matrix[N1][M1]: a 2D array containing double precision numbers with dimensions rows by cols, i: integer representing row to be swapped, j: integer representing other row to be swapped. 
+
+There is no output to this function. The function swaps the row of matrix. 
+\begin{lstlisting}
+void swapRow(int rows, int cols, double matrix[rows][cols], int i, int j){
+    for(int k = 0; k <= rows; k++){
+        double temp = matrix[i][k];
+        matrix[i][k] = matrix[j][k];
+        matrix[j][k] = temp;
+    }
+}
+\end{lstlisting}
+
+\section{backSub}
+The purpose of this function is to calculate the values of x in the equation Ax = B from the row echelon form of the augmented matrix [A B]. It begins with the last equation to solve for the last unknown in x and works backwards, ending with the first element of x. As it is moving through the equation, it substitutes the values already found to find next value. This method of solving a system of linear equations is called back substitution. 
+
+The functions parameters are rows: integer corresponding to number of rows of matrix, cols: integer corresponding to number of columns of matrix, matrix[N1][M1]: a 2D array containing double precision numbers with dimensions rows by cols, represents augmented matrix of inputted matrices, N1: integer corresponding to number of rows of x, M2: integer corresponding to number of columns of x, x[N1][M2]: a 2D array containing double precision numbers with dimensions N1 by M2.
+
+The function does not return anything. It assigns the correct values to x that satisfies the equation Ax = B. 
+\begin{lstlisting}
+void backSub(int rows, int cols, double matrix[rows][cols], int N1, int M2, double x[N1][M2]){
+    // start with the last value of vector x
+    for (int i = rows-1; i >= 0; i--){
+        
+        // start with RHS of the equation
+        x[i][0] = matrix[i][rows];
+ 
+        // for loop starts at i+1 since matrix is upper triangular (entries below main diagonal are 0)
+        for (int j=i+1; j<rows; j++){
+            // subtract all the LHS values except the coefficient of the variable whose value is being calculated
+            x[i][0] -= matrix[i][j] * x[j][0];
+        }
+ 
+        // divide the RHS by the coefficient of the element of x being calculated
+        x[i][0] = x[i][0]/matrix[i][i];
+    }
+ 
+}
+\end{lstlisting}
+
+\section{solveLinearSystem}
+This function solves the linear system of equations Ax = B for x using Gaussian elimination with back substitution \cite{Youtube}. I learned how to implement this function at this website \cite{GeeksforGeeks}.
+
+In order for the matrices to have compatible sizes that x would exist, the number of rows of A must equal the number of rows of B. If the dimensions of the matrices are not compatible, the function will print an error message. 
+
+If the dimensions are compatible, the functions starts by combining A and B into an augmented matrix [A B]. Then, by forward elimination, the augmented matrix gets row reduced by many for loops and calling helper function swapRow(). Once the function has completed the for loop, it calls backSub() to then use the back substitution method to find the answer to the system of linear equations. 
+
+The functions parameters are N1: integer corresponding to number of rows of matrix A, M1: integer corresponding to number of columns of matrix A, A[N1][M1]: a 2D array containing double precision numbers with dimensions N1 by M1, N2: integer corresponding to number of rows of matrix B, M2: integer corresponding to number of columns of matrix B, B[N1][M1]: a 2D array containing double precision numbers with dimensions N2 by M2 and x[N1][M2]: a 2D array containing double precision numbers with dimensions N1 by M2, representing result of the x vector in Ax = B.
+
+There is no return value, the function calls other helper functions to eventually end up with an x that satisfies Ax = B. 
+
+\begin{lstlisting}
+void solveLinearSystem (int N1, int M1, double A[N1][M1], int N2, int M2, double B[N2][M2], double x[N1][M2]){
+    if(N1 != N2){
+        printf("The dimensions of A and B are incompatible, cannot be calculated.\n");
+        return;
+    }
+
+    double augMatrix[N1][M1+1]; // initialize double precision matrix that will be the augmented matrix of [A B]
+
+    // Starting with the element 0,0 of augMatrix, the elements of augMatrix is assigned to the elements of A, except for the last column will be assigned to the elements of B
+    for(int i = 0; i < N1; i++){
+        for(int j = 0; j < M1 + 1; j++){
+            if(j == M1){ 
+                augMatrix[i][j] = B[i][0];
+            }else{
+                augMatrix[i][j] = A[i][j];
+            }
+        }
+    }
+
+    
+    // This for loop row reduces the augmented matrix created above using forward elimination
+    for(int k = 0; k < N1; k++){
+        // initialize index for pivot and maximum value
+        int iMax = k;
+        int vMax = augMatrix[iMax][k];
+
+        // find possible greatest absolute value in the current column to be used as the pivot row
+        for(int i = k + 1; i < N1; i++){ 
+            if(fabs(augMatrix[i][k]) > vMax){
+                vMax = augMatrix[i][k];
+                iMax = i;
+            }
+        }
+
+        // swap greatest value row with the current if the current row isn't already largest, do this by calling helper function
+        if(iMax != k){
+            swapRow(N1, M1+1, augMatrix, k, iMax);
+        }
+
+        for(int i = k + 1; i < N1; i++){
+            // that will set the current row kth element to 0, therefore remaining kth column to 0
+            double factor = augMatrix[i][k]/augMatrix[k][k]; 
+
+            // subtract current mutltiple of corresponding kth row element
+            for(int j = k + 1; j <= N1; j++){
+                augMatrix[i][j] -= augMatrix[k][j]*factor;
+            }
+
+            // filling lover triangular matrix with zeros
+            augMatrix[i][k] = 0;  
+        }
+
+    } 
+
+    backSub(N1, M1+1, augMatrix, N1, M2, x);
+
+}
+\end{lstlisting}
+
+\chapter{math\_matrix.c}
+math\_matrix.c is a file that contains the main() function and uses functions from functions.c to complete the desired math operations on 2 matrices. 
+
+First I include the following files: \textless{}stdlib.h\textgreater{}, needed to be able to use atoi, \textless{}string.h\textgreater{}, needed for strcmp(), \textless{}"functions.h"\textgreater{}, needed to be able to access the header file with the function declarations, \textless{}"functions.c"\textgreater{}, needed to be able to access functions from functions.c.
+
+The main function takes in command line arguments in terminal that correspond with the dimensions of 2 matrices that will have randomly generated values for elements along with the operation looking to be performed. The valid operations that can be performed are add, subtract, multiply or solve. Based on the input, it will call the correct functions written in functions.c. 
+
+Since the program is executed based on command line arguments, the function main() has 2 parameters, int argc: an integer representing the number of command line arguments passed to the program and int *argv[]: is an array of strings that holds the actual command line input arguments. If the user has inputted the command line input arguments properly, the input should be as follows: \\
+        \indent argv[0]: name of the program\\
+        \indent argv[1]: integer N1 corresponding to the number of rows of matrix A\\
+        \indent argv[2]: integer M1 corresponding to the number of columns of matrix A\\
+        \indent argv[3]: integer N2 corresponding to the number of rows of matrix B\\
+        \indent argv[4]: integer M2 corresponding to the number of columns of matrix B\\
+        \indent argv[5]: char[] that will be "add", "subtract", "multiply" or "solve"\\
+        \indent argv[6]: char[] that will contain "print" (optional)\\
+
+The main() function will return an integer if none of the other functions that has been called have returned anything. 
+
+First, I seed a random number generator based on the current time. This is to be used later in the generateMatrix() function in functions.c. Next, I check that the number of inputs are correct. If they are incorrect, I print a message to the user which explains how to use the program. Then, I retrieve the input arguments and assigning them to the correct data types. Using an integer, I store whether the user would like to print their matrices or not. To do this I compare the sixth inputted argument to the word "print" using strcmp() \cite{StringCompare}.
+
+Then, I call generateMatrix() twice with the dimensions inputted. After initializing a 2D double-precision array result with dimensions N1 x M2, I compare the operation inputted with valid operations and call the corresponding functions from functions.c. Finally, if the user inputted 7 arguments, with the last being "print", A, B and result get printed to the screen by calling printMatrix(). 
+
+\begin{lstlisting}, 
+/* 
+Uses functions written in functions.c to perform various math operations on 2 matrices with randomly generated values 
+from -10.0 to 10.0. 
+Written by: Oriana Rueckert
+Date: March 23, 2024        
+*/
+
+#include <stdio.h>
+#include <stdlib.h> 
+#include <time.h>
+#include <string.h> 
+#include "functions.h" 
+#include "functions.c" 
+
+/*
+This function takes in command line arguments in terminal that correspond with the dimensions of 2 matrices that will have randomly generated values for elements along with the operation looking to be performed. Based on the input, it will call the correct functions written in functions.c. 
+
+Input:
+    int argc: integer representing the number of command line arguments passed to the program
+    int *argv[]: is an array of strings that holds the actual command line input arguments
+        If inputted correctly, the input should be as follows:
+        argv[0]: name of the program
+        argv[1]: integer N1 corresponding to the number of rows of matrix A
+        argv[2]: integer M1 corresponding to the number of columns of matrix A
+        argv[3]: integer N2 corresponding to the number of rows of matrix B
+        argv[4]: integer M2 corresponding to the number of columns of matrix B
+        argv[5]: char[] that will be "add", "subtract", "multiply" or "solve"
+        argv[6]: char[] that can have "print", does not have to be included as an argument
+
+Output:
+    The function will return an integer if nothing else in the program has been returned
+
+*/
+int main(int argc, char *argv[]){ 
+    srand(time(NULL));
+
+    // Check if the number of arguments is correct, if not print to the user what should've been inputted 
+    if (argc < 6 || argc > 7){
+        printf("Usage: %s nrows_A ncols_A nrows_B ncols_B <operation> [print]\n", argv[0]);
+        return 1;
+    }
+
+    // Retrieves the input arguments and converts to corresponding data types
+    int N1 = atoi(argv[1]);
+    int M1 = atoi(argv[2]);
+    int N2 = atoi(argv[3]);
+    int M2 = atoi(argv[4]);
+    char *operation = argv[5];
+
+    int print = 0;
+    if (argc == 7){
+        char *possiblePrint = argv[6];
+        if(strcmp(possiblePrint,"print") == 0){ 
+            print = 1;
+        }
+    }
+    
+    // Generates random matrices A and B
+    double A[N1][M1];
+    double B[N2][M2];
+    generateMatrix(N1, M1, A);
+    generateMatrix(N2, M2, B);
+
+
+    // Compares and determines which operation to perform based on argument entered by user
+    double result[N1][M2];
+    if(strcmp(operation, "add") == 0){
+        addMatrices(N1, M1, A, N2, M2, B, result);
+    }else if(strcmp (operation, "subtract") == 0){
+        subtractMatrices(N1, M1, A, N2, M2, B, result);
+    }else if(strcmp (operation, "multiply") == 0){
+        multiplyMatrices(N1, M1, A, N2, M2, B, result);
+    }else if(strcmp (operation, "solve") == 0){
+        solveLinearSystem(N1, M1, A, N2, M2, B, result);
+    }else{
+        printf("Invalid operation entered as input. Allowed operations: 'add', 'subtract', 'multiply' or 'solve'. \n");
+    }
+    
+    if (print){
+        printf("Matrix A:\n");
+        printMatrix(N1, M1, A);
+
+        printf("Matrix B:\n");
+        printMatrix(N2, M2, B); 
+
+        printf("Result: \n");
+        printMatrix(N1, M2, result);
+    }
+
+    return 0;
+}
+
+\end{lstlisting}
+
+
+\chapter{Segmentation Fault}
+When I increase the dimension of matrix A and B to 591, the terminal gives me the message: \\
+\indent zsh: segmentation fault  ./math\_matrix 591 591 591 591 add
+
+The following is what I put into the terminal:
+\begin{lstlisting}, 
+orianarueckert@Orianas-MacBook-Pro assignment3 % gcc -g -o math_matrix math_matrix.c
+orianarueckert@Orianas-MacBook-Pro assignment3 % lldb math_matrix
+(lldb) target create "math_matrix"
+Current executable set to '/Users/orianarueckert/compsci1xc3/assignment3/math_matrix' (arm64).
+(lldb) run 591 591 591 591 add
+Process 31726 launched: '/Users/orianarueckert/compsci1xc3/assignment3/math_matrix' (arm64)
+Process 31726 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = EXC_BAD_ACCESS (code=2, address=0x16f603ff8)
+    frame #0: 0x000000019e975d74 libsystem_pthread.dylib`___chkstk_darwin + 60
+libsystem_pthread.dylib`:
+->  0x19e975d74 <+60>: ldur   x11, [x11, #-0x8]
+    0x19e975d78 <+64>: mov    x10, sp
+    0x19e975d7c <+68>: cmp    x9, #0x1, lsl #12         ; =0x1000 
+    0x19e975d80 <+72>: b.lo   0x19e975d98               ; <+96>
+Target 0: (math_matrix) stopped.
+(lldb) bt
+* thread #1, queue = 'com.apple.main-thread', stop reason = EXC_BAD_ACCESS (code=2, address=0x16f603ff8)
+  * frame #0: 0x000000019e975d74 libsystem_pthread.dylib`___chkstk_darwin + 60
+    frame #1: 0x0000000100003b50 math_matrix`main(argc=6, argv=0x000000016fdff618) at math_matrix.c:71:5
+    frame #2: 0x000000019e5f20e0 dyld`start + 2360
+\end{lstlisting}
+Therefore, this error happens at line 71, which corresponds to the line in math\_matrix.c: 
+\begin{lstlisting}, 
+double result[N1][M2];
+\end{lstlisting}
+
+This segmentation fault occurs when the program is trying to access memory that is outside of the amount of stack memory available on my computer. 
+
+The size of each double in each array is 8 bytes. In the terminal, I determined that I have 8.176 MB available in the stack on my computer by using the ulimit -s command.
+When the dimensions are 591 by 591, A is taking up 591*591*8 bytes = 2794248 bytes = 2.79 MB. Therefore, when A and B are initialized earlier, there would be approximately 2.79 MB*2 = 5.58 MB being taken up in the stack. Then, when line 71 is being run to initialize result, that is another 2.79 MB needed. 5.58 MB + 2.79 MB = 8.37 MB would be needed in my stack when I only have about 8.176 MB. Therefore, there is a segmentation fault at this line because I have run out of space in my stack. 
+
+
+\chapter{Appendix}
+\section{functions.c:}
+\begin{lstlisting}
+/* 
+This file contains 8 functions to perform various operations of matrices, along with generating a matrix with random numbers and printing a matrix.
+This file is used in math_matrix.c
+Written by: Oriana Rueckert
+Date: March 23, 2024      
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <math.h>
+#include "functions.h"
+
+// declaration of functions not in functions.h
+void swapRow(int rows, int cols, double matrix[rows][cols], int i, int j);
+void backSub(int rows, int cols, double mat[rows][cols], int N1, int M2, double x[N1][M2]);
+
+/* 
+This function generates a random matrix with double precision values from -10.0 to 10.0 of size rows by cols.  
+
+Input:
+    int rows: an integer corresponding to the number of rows of the matrix
+    int cols: an integer corresponding to the number of cols of the matrix
+    double matrix[rows][cols]: a 2D matrix rows by cols containing double precision numbers
+
+Output:
+    There is no return value, but the elements of matrix[][] will be assigned random doubles from -10.0 to 10.0
+*/
+void generateMatrix(int rows, int cols, double matrix[rows][cols]) {
+    for(int i = 0; i < rows; i++){
+        for(int j = 0; j < cols; j++){
+            matrix[i][j] = (-10.0 + ((double)rand() / RAND_MAX) * 20.0); //generates random numbers between -10.0 to 10.0
+        }
+    }
+
+}
+
+/*
+This funcion prints any matrix in a user-friendly way. 
+
+Input:
+    int rows: an integer corresponding to the number of rows of the matrix
+    int cols: an integer corresponding to the number of cols of the matrix
+    double matrix[rows][cols]: a 2D array containing double precision numbers with dimensions rows by cols
+
+Output: 
+    There is no return value, the function only prints to the terminal. 
+
+*/
+void printMatrix(int rows, int cols, double matrix[rows][cols]) {
+    for (int i = 0; i < rows; i++){
+        for (int j = 0; j < cols; j++){
+            printf("%lf\t", matrix[i][j]);
+        }
+        printf("\n");
+    }
+    printf("\n");
+}
+
+/*
+This funcion adds 2 matrices element by element. If the dimensions of the matrices are not compatible for addition, the function will print an error message. 
+
+Input:
+    int N1: integer corresponding to number of rows of matrix A
+    int M1: integer corresponding to number of columns of matrix A
+    double A[N1][M1]: a 2D array containing double precision numbers with dimensions N1 by M1
+    int N2: integer corresponding to number of rows of matrix B
+    int M2: integer corresponding to number of columns of matrix B
+    double B[N1][M1]: a 2D array containing double precision numbers with dimensions N2 by M2
+    double result[N1][M2]: a 2D array containing double precision numbers with dimensions N1 by M2, representing result of adding A and B
+
+Output: 
+    There is no return value, the function adds corresponding elements of A and B, assigning them to result if the dimensions are compatible. 
+    For the dimensions to be compatible, the number of rows of A must equal the number of rows of B and number of columns of A must equal number of columns of B. 
+
+*/
+void addMatrices(int N1, int M1, double A[N1][M1], int N2, int M2, double B[N2][M2], double result[N1][M2]) {
+    if(N1 != N2 || M1 != M2){
+        printf("The dimensions of A and B are incompatible for addition. \n");
+        return;
+    }
+    for(int i = 0; i < N1; i++){
+        for(int j = 0; j < M2; j++){
+            result[i][j] = A[i][j] + B[i][j];
+        }
+    }
+    
+}
+
+/*
+This funcion subtracts 2 matrices element by element. If the dimensions of the matrices are not compatible for subtraction, the function will print an error message. 
+
+Input:
+    int N1: integer corresponding to number of rows of matrix A
+    int M1: integer corresponding to number of columns of matrix A
+    double A[N1][M1]: a 2D array containing double precision numbers with dimensions N1 by M1
+    int N2: integer corresponding to number of rows of matrix B
+    int M2: integer corresponding to number of columns of matrix B
+    double B[N1][M1]: a 2D array containing double precision numbers with dimensions N2 by M2
+    double result[N1][M2]: a 2D array containing double precision numbers with dimentions N1 by M2, representing result of subtracting A and B
+
+Output: 
+    There is no return value, the function subtracts corresponding elements of A and B, assigning them to result if the dimensions are compatible. 
+    For the dimensions to be compatible, the number of rows of A must equal the number of rows of B and number of columns of A must equal number of columns of B. 
+
+*/
+void subtractMatrices(int N1, int M1, double A[N1][M1], int N2, int M2, double B[N2][M2], double result[N1][M2]) {
+    if(N1 != N2 || M1 != M2){
+        printf("The dimensions of A and B are incompatible for subtraction. \n");
+        return;
+    }
+    for(int i = 0; i < N1; i++){
+        for(int j = 0; j < M2; j++){
+            result[i][j] = A[i][j] - B[i][j];
+        }
+    }
+    
+}
+
+/* 
+This funcion multiplies 2 matrices. If the dimensions of the matrices are not compatible for multipication, the function will print an error message. 
+
+Input:
+    int N1: integer corresponding to number of rows of matrix A
+    int M1: integer corresponding to number of columns of matrix A
+    double A[N1][M1]: a 2D array containing double precision numbers with dimensions N1 by M1
+    int N2: integer corresponding to number of rows of matrix B
+    int M2: integer corresponding to number of columns of matrix B
+    double B[N1][M1]: a 2D array containing double precision numbers with dimensions N2 by M2
+    double result[N1][M2]: a 2D array containing double precision numbers with dimentions N1 by M2, representing result of multiplying A and B
+
+Output: 
+    There is no return value, the function multiplies A by B if the dimensions are compatible and assigns the answer to result[][].
+    For the dimensions to be compatible, the number of columns of A must equal the number of rows of B. 
+    To multiply A by B, the result matrix is found by the dot product of the current row of A and column of B.
+
+*/
+void multiplyMatrices(int N1, int M1, double A[N1][M1], int N2, int M2, double B[N2][M2], double result[N1][M2]) {
+    if(M1 != N2){
+        printf("The dimensions of A and B are incompatible for multipication. \n");
+        return;
+    }
+    for(int i = 0; i < N1; i++){
+        for(int j = 0; j < M2; j++){
+            result[i][j] = 0;
+            for(int k = 0; k < M1; k++){
+                result[i][j] += A[i][k] * B[k][j];
+            }
+        }
+    }
+    
+}
+
+/* 
+This function solves the linear system of equations Ax = B for x using Gaussian elimination with back substitution. If the dimensions of the matrices are not compatible, the function will print an error message.
+I used the following resources to help write this function: https://www.youtube.com/watch?v=GKkUU4T6o08, https://www.geeksforgeeks.org/gaussian-elimination/ 
+For the dimensions to be compatible, the nunber of rows of A must be equal to the number of rows of B. If this condition is satisfied, function combines A and B into an augmented matrix. 
+Then, by forward elimination, the augmented matrix gets row reduced by many for loops and calling helper function swapRow(). 
+Once the for loop has executed, backSub() is called to then use the back substitution method to find the answer to the system of linear equations. 
+
+Input:
+    int N1: integer corresponding to number of rows of matrix A
+    int M1: integer corresponding to number of columns of matrix A
+    double A[N1][M1]: a 2D array containing double precision numbers with dimensions N1 by M1
+    int N2: integer corresponding to number of rows of matrix B
+    int M2: integer corresponding to number of columns of matrix B
+    double B[N1][M1]: a 2D array containing double precision numbers with dimensions N2 by M2
+    double x[N1][M2]: a 2D array containing double precision numbers with dimensions N1 by M2, representing result of the x vector in Ax=B
+
+Output: 
+    There is no return value, the function finds x if Ax = B has compatible dimensions. 
+
+
+*/
+void solveLinearSystem (int N1, int M1, double A[N1][M1], int N2, int M2, double B[N2][M2], double x[N1][M2]){
+    if(N1 != N2){
+        printf("The dimensions of A and B are incompatible, cannot be calculated.\n");
+        return;
+    }
+
+    double augMatrix[N1][M1+1]; // initialize double precision matrix that will be the augmented matrix of [A B]
+
+    // Starting with the element 0,0 of augMatrix, the elements of augMatrix is assigned to the elements of A, except for the last column will be assigned to the elements of B
+    for(int i = 0; i < N1; i++){
+        for(int j = 0; j < M1 + 1; j++){
+            if(j == M1){ 
+                augMatrix[i][j] = B[i][0];
+            }else{
+                augMatrix[i][j] = A[i][j];
+            }
+        }
+    }
+
+    
+    // This for loop row reduces the augmented matrix created above using forward elimination
+    for(int k = 0; k < N1; k++){
+        // initialize index for pivot and maximum value
+        int iMax = k;
+        int vMax = augMatrix[iMax][k];
+
+        // find possible greatest absolute value in the current column to be used as the pivot row
+        for(int i = k + 1; i < N1; i++){ 
+            if(fabs(augMatrix[i][k]) > vMax){
+                vMax = augMatrix[i][k];
+                iMax = i;
+            }
+        }
+
+        // swap greatest value row with the current if the current row isn't already largest, do this by calling helper function
+        if(iMax != k){
+            swapRow(N1, M1+1, augMatrix, k, iMax);
+        }
+
+        for(int i = k + 1; i < N1; i++){
+            // that will set the current row kth element to 0, therefore remaining kth column to 0
+            double factor = augMatrix[i][k]/augMatrix[k][k]; 
+
+            // subtract current mutltiple of corresponding kth row element
+            for(int j = k + 1; j <= N1; j++){
+                augMatrix[i][j] -= augMatrix[k][j]*factor;
+            }
+
+            // filling lover triangular matrix with zeros
+            augMatrix[i][k] = 0;  
+        }
+
+    } 
+
+    backSub(N1, M1+1, augMatrix, N1, M2, x);
+
+}
+
+
+/*
+Function that performs the elementary row operation of swapping 2 rows. 
+
+Input:
+    int rows: integer corresponding to number of rows of matrix
+    int cols: integer corresponding to number of columns of matrix
+    double matrix[N1][M1]: a 2D array containing double precision numbers with dimensions rows by cols
+    int i: integer representing row to be swapped
+    int j: integer representing other row to be swapped
+
+Output:
+    There is no output to this function. The function swaps elements of one row with other row and assigns them to matrix. 
+*/
+void swapRow(int rows, int cols, double matrix[rows][cols], int i, int j){
+    for(int k = 0; k <= rows; k++){
+        double temp = matrix[i][k];
+        matrix[i][k] = matrix[j][k];
+        matrix[j][k] = temp;
+    }
+}
+
+/*
+Function to calculate the values of x in the equation Ax = B from the row echelon form of the augmented matrix [A B]. Begins with the last equation to solve for the last unknown in x and works
+backwards, ending with the first element of x. As it is moving up the equation, it substitutes the values already found to find next value. 
+
+Input:
+    int rows: integer corresponding to number of rows of matrix
+    int cols: integer corresponding to number of columns of matrix
+    double matrix[N1][M1]: a 2D array containing double precision numbers with dimensions rows by cols, represents augmented matrix of inputed matrices
+    int N1: integer corresponding to number of rows of x
+    int M2: integer corresponding to number of columns of x
+    double x[N1][M2]: a 2D array containing double precision numbers with dimensions N1 by M2
+
+Output:
+    The function does not return anything. It assigns the correct values to x that satisfies the equation Ax = B
+*/
+void backSub(int rows, int cols, double matrix[rows][cols], int N1, int M2, double x[N1][M2]){
+    // start with the last value of vector x
+    for (int i = rows-1; i >= 0; i--){
+        
+        // start with RHS of the equation
+        x[i][0] = matrix[i][rows];
+ 
+        // for loop starts at i+1 since matrix is upper triangular (entries below main diagonal are 0)
+        for (int j=i+1; j<rows; j++){
+            // subtract all the LHS values except the coefficient of the variable whose value is being calculated
+            x[i][0] -= matrix[i][j] * x[j][0];
+        }
+ 
+        // divide the RHS by the coefficient of the element of x being calculated
+        x[i][0] = x[i][0]/matrix[i][i];
+    }
+ 
+}
+\end{lstlisting}
+\section{math\_matrix.c:}
+\begin{lstlisting}
+/* 
+Uses functions written in functions.c to perform various math operations on 2 matrices with randomly generated values 
+from -10.0 to 10.0. 
+Written by: Oriana Rueckert
+Date: March 23, 2024        
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <string.h>
+#include "functions.h" 
+#include "functions.c" 
+
+/*
+This function takes in command line arguments in terminal that correspond with the dimensions of 2 matrices that will have
+randomly generated values for elements along with the operation looking to be performed. Based on the input, it will call 
+the correct functions written in functions.c. 
+
+Input:
+    int argc: integer representing the number of command line arguments passed to the program
+    int *argv[]: is an array of strings that holds the actual command line input arguments
+        If inputted correctly, the input should be as follows:
+        argv[0]: name of the program
+        argv[1]: integer N1 corresponding to the number of rows of matrix A
+        argv[2]: integer M1 corresponding to the number of columns of matrix A
+        argv[3]: integer N2 corresponding to the number of rows of matrix B
+        argv[4]: integer M2 corresponding to the number of columns of matrix B
+        argv[5]: char[] that will be "add", "subtract", "multiply" or "solve"
+        argv[6]: char[] that can have "print", does not have to be included as an argument
+
+Output:
+    The function will return an integer if nothing else in the program has been returned
+
+*/
+int main(int argc, char *argv[]){ 
+    srand(time(NULL));
+
+    // Check if the number of arguments is correct, if not print to the user what should've been inputted 
+    if (argc < 6 || argc > 7){
+        printf("Usage: %s nrows_A ncols_A nrows_B ncols_B <operation> [print]\n", argv[0]);
+        return 1;
+    }
+
+    // Retrieves the input arguments and converts to corresponding data types
+    int N1 = atoi(argv[1]);
+    int M1 = atoi(argv[2]);
+    int N2 = atoi(argv[3]);
+    int M2 = atoi(argv[4]);
+    char *operation = argv[5];
+
+    int print = 0;
+    if (argc == 7){
+        char *possiblePrint = argv[6];
+        if(strcmp(possiblePrint,"print") == 0){ 
+            print = 1;
+        }
+    }
+    
+    // Generates random matrices A and B
+    double A[N1][M1];
+    double B[N2][M2];
+    generateMatrix(N1, M1, A);
+    generateMatrix(N2, M2, B);
+
+
+    // Compares and determines which operation to perform based on argument entered by user
+    double result[N1][M2];
+    if(strcmp(operation, "add") == 0){
+        addMatrices(N1, M1, A, N2, M2, B, result);
+    }else if(strcmp (operation, "subtract") == 0){
+        subtractMatrices(N1, M1, A, N2, M2, B, result);
+    }else if(strcmp (operation, "multiply") == 0){
+        multiplyMatrices(N1, M1, A, N2, M2, B, result);
+    }else if(strcmp (operation, "solve") == 0){
+        solveLinearSystem(N1, M1, A, N2, M2, B, result);
+    }else{
+        printf("Invalid operation entered as input. Allowed operations: 'add', 'subtract', 'multiply' or 'solve'. \n");
+    }
+    
+    if (print){
+        printf("Matrix A:\n");
+        printMatrix(N1, M1, A);
+
+        printf("Matrix B:\n");
+        printMatrix(N2, M2, B); 
+
+        printf("Result: \n");
+        printMatrix(N1, M2, result);
+    }
+
+    return 0;
+}
+\end{lstlisting}
+
+\section{Makefile:}
+\begin{lstlisting}
+CC = gcc 
+CFLAGS = -Wall -Wextra -std=c99
+EXECUTABLE = math_matrix
+SRC = math_matrix.c functions.c
+
+$(EXECUTABLE): $(SRC)
+	$(CC) $(CLAFGS) -o $@ $^
+
+clean:
+	rm -f $(EXECUTABLE)
+\end{lstlisting}
+
+\bibliographystyle{IEEEtran}
+\bibliography{ref}
+
+\end{document}
